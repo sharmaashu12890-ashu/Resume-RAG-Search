@@ -1,27 +1,59 @@
 
+
 <!DOCTYPE html>
 <html>
 <head>
     <title>Resume RAG Search</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
 
-    <h1>Resume RAG Search</h1>
+    <div class="container">
 
-    <h2>Upload Your Resume</h2>
+        <h1>Resume RAG Search</h1>
 
-    <form action="/upload" method="POST" enctype="multipart/form-data">
+        <form action="/ask" method="POST">
 
-        <input type="file" name="resume" accept=".pdf" required>
+            <input type="text"
+                   name="question"
+                   placeholder="Ask about the resume"
+                   value="{{ question or '' }}"
+                   required>
 
-        <button type="submit">Upload Resume</button>
+            <button type="submit">Ask</button>
+            <a href="/" class="clear-btn">Clear Chat</a>
 
-    </form>
+        </form>
 
-    {% if message %}
-        <p>{{ message }}</p>
-    {% endif %}
+        <p id="loading" style="display:none;">
+            Generating answer... Please wait.
+        </p>
+
+        {% if answer %}
+            <div class="answer">
+
+                <h3>Your Question:</h3>
+                <p>{{ question }}</p>
+
+                <h3>Answer:</h3>
+                <p>{{ answer }}</p>
+
+            </div>
+
+            <a href="/" class="clear-btn">Clear Chat</a>
+            
+        {% endif %}
+
+    </div>
+
+    <script>
+        document.querySelector("form").addEventListener("submit", function() {
+            document.getElementById("loading").style.display = "block";
+        });
+    </script>
 
 </body>
 </html>

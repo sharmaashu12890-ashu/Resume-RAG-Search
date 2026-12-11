@@ -4,29 +4,26 @@ import numpy as np
 import os
 
 from sentence_transformers import SentenceTransformer
+from llm import generate_answer
 
 model = SentenceTransformer("all-MiniLM-L6-v2")
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 INDEX_PATH = os.path.join(
-    BASE_DIR,
-    "vector_store",
-    "resume.index"
+    BASE_DIR, "vector_store", "resume.index"
+)
+
+CHUNKS_PATH = os.path.join(
+    BASE_DIR, "vector_store", "chunks.pkl"
 )
 
 index = faiss.read_index(INDEX_PATH)
 
-CHUNKS_PATH = os.path.join(
-    BASE_DIR,
-    "vector_store",
-    "chunks.pkl"
-)
-
 with open(CHUNKS_PATH, "rb") as file:
     chunks = pickle.load(file)
 
-query = input("Ask something about the resume: ")
+query = input("\nAsk something about the resume: ")
 
 query_embedding = model.encode(
     [query],
@@ -40,15 +37,22 @@ query_embedding = np.asarray(
 
 faiss.normalize_L2(query_embedding)
 
-k = min(3, index.ntotal)
+k = min(index.ntotal, len(chunks))
 
-scores, indices = index.search(query_embedding, k)
+scores, indices = index.search(
+    query_embedding,
+    k
+)
 
-print("\nRelevant Resume Information:\n")
+retrieved_chunks = []
 
-for i, idx in enumerate(indices[0]):
+for idx in indices[0]:
     if idx != -1:
-        print(f"Result {i + 1}")
-        print("Similarity Score:", scores[0][i])
-        print("Text:", chunks[idx])
-        print("-" * 50)
+        retrieved_chunks.append(chunks[idx])
+
+context = "\n\n".join(retrieved_chunks)
+
+answer = generate_answer(query, context)
+
+print("\nAnswer:")
+print(answer)

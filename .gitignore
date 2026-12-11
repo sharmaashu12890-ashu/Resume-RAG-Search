@@ -1,3 +1,4 @@
 uploads/
 .vscode/
 .env
+test_rag.py

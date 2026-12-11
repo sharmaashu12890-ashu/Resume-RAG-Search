@@ -1,59 +1,26 @@
-
 from flask import Flask, render_template, request
-import os
-from werkzeug.utils import secure_filename
+from rag_pipeline import get_resume_answer
 
 app = Flask(__name__)
-
-UPLOAD_FOLDER = "uploads"
-
-app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
-
 
 @app.route("/")
 def home():
     return render_template("index.html")
 
+@app.route("/ask", methods=["POST"])
+def ask_question():
 
-@app.route("/upload", methods=["POST"])
-def upload_resume():
+    query = request.form.get("question")
+    answer = ""
 
-    if "resume" not in request.files:
-        return render_template(
-            "index.html",
-            message="No file selected"
-        )
-
-    file = request.files["resume"]
-
-    if file.filename == "":
-        return render_template(
-            "index.html",
-            message="Please select a file"
-        )
-
-    if not file.filename.lower().endswith(".pdf"):
-        return render_template(
-            "index.html",
-            message="Only PDF files are allowed"
-        )
-
-    filename = secure_filename(file.filename)
-
-    os.makedirs(UPLOAD_FOLDER, exist_ok=True)
-
-    file_path = os.path.join(
-        UPLOAD_FOLDER,
-        filename
-    )
-
-    file.save(file_path)
+    if query:
+        answer = get_resume_answer(query)
 
     return render_template(
         "index.html",
-        message="Resume uploaded successfully!"
+        question=query,
+        answer=answer
     )
-
 
 if __name__ == "__main__":
     app.run(debug=True)
